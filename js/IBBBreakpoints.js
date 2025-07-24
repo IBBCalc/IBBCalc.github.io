@@ -498,7 +498,7 @@ function CalculatePower(row) {
 		* GetKeyActive(settings.boosts, 'Power Hungry', 3, 1)
 		* ((speedLevel > 40) ? 5 : 1)
 		* ((speedLevel > 80) ? 5 : 1)
-		* (1 + (GetKeyValue(settings.badges, row.type, 0) * 0.2))
+		* (1 + (GetKeyValue(settings.badges, row.type, 0) * (GetObjKeyValueIfActive(settings.cards, 'Badges Power', 'card', 'value1', 20)) / 100))
 		* GetKeyValue(settings.skills[row.type], 'Damage', 1)
 		* GetKeyValue(settings.skills[row.type], 'Power', 1) // cash
 		* ((row.friend) ? GetKeyValue(settings.skills.basic, 'Friend Bonus', 1) : 1)

@@ -161,7 +161,7 @@ function ColumnDataTemplate(data, title, width, format) {
 				}
 				
 				if (format) {
-					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Archer Sniper' || row.key === 'Fly Children!' || row.key === 'Floor is Lava') {
+					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Archer Sniper' || row.key === 'Fly Children!' || row.key === 'Floor is Lava' || row.key === 'Badges Power') {
 						return data + '%';
 					}
 
@@ -190,7 +190,7 @@ function ColumnObjectDataTemplate(data, title, width, objkey, format) {
 				}
 				
 				if (format) {
-					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Archer Sniper' || row.key === 'Fly Children!' || row.key === 'Floor is Lava') {
+					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Archer Sniper' || row.key === 'Fly Children!' || row.key === 'Floor is Lava' || row.key === 'Badges Power') {
 						return data + '%';
 					}
 

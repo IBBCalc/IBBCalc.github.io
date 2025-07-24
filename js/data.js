@@ -489,6 +489,27 @@ var defaultcards = [
 			},
 		},
 	},
+	{
+		"key": "Badges Power",
+		"active": true,
+		"card": {
+			"level": 6,
+			"value1": {
+				1: 27,
+				2: 34,
+				3: 41,
+				4: 48,
+				5: 55,
+				6: 62,
+				7: 69,
+				8: 76,
+				9: 83,
+				10: 90,
+				11: 97,
+				12: 104,
+			},
+		},
+	},
 ];
 
 var defaultperks = [
@@ -2398,6 +2419,12 @@ function UpgradeSettingScripts(settings, storekey) {
 	// v2.1.53 Power Map
 	if (!settings.powermap) {
 		settings.powermap = defaultpowermap;
+	}
+	
+	// // v2.1.72 Badges Power Card
+	if (!settings.cards.some(e => e.key == "Badges Power")) {
+		var badgesPowercard = defaultcards.find(e => e.key == "Badges Power");
+		settings.cards.push(badgesPowercard);
 	}
 
 	StoreItem(storekey, settings);
