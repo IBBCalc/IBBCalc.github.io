@@ -469,6 +469,38 @@ var defaultcards = [
 		},
 	},
 	{
+		"key": "Critical Chance",
+		"active": false,
+		"card": {
+			"level": 6,
+			"value1": {
+				1: 5,
+				2: 8,
+				3: 11,
+				4: 14,
+				5: 17,
+				6: 20,
+				7: 23,
+				8: 26,
+				9: 29,
+				10: 32,
+				11: 35,
+				12: 38,
+			},
+		},
+		"mastery": {
+			"level": 0,
+			"value": {
+				1: 60,
+				2: 70,
+				3: 80,
+				4: 90,
+				5: 100,
+				6: 110,
+			},
+		},
+	},
+	{
 		"key": "Rage Battery",
 		"active": true,
 		"card": {
@@ -713,31 +745,58 @@ var defaultskills = {
 	],
 	"sniper": [
 		{
-			"key": "Shield Damage",
+			"key": "Critical Chance",
 			"value": null,
-			"step": 0.5,
+			"step": 5,
+			"base": 5,
+			"min": 0,
+			"max": 6,
+			"level": 0,
+		},
+		{
+			"key": "Damage",
+			"value": null,
+			"step": 0.1,
 			"base": 1,
 			"min": 0,
 			"max": 5,
 			"level": 0,
 		},
 		{
-			"key": "More Cash",
-		},
-		{
-			"key": "Archer Sniper",
+			"key": "Critical Damage",
 			"value": null,
-			"step": 20,
-			"base": 0,
+			"step": 10,
+			"base": 50,
 			"min": 0,
 			"max": 5,
 			"level": 0,
 		},
 		{
-			"key": "Archer Sniper Ninja",
+			"key": "Calibration",
+			"value": null,
+			"step": 10,
+			"base": 0,
+			"min": 0,
+			"max": 5,
+			"level": 0,
+			"value2": null,
+			"step2": 1,
+			"base2": 0,
+			"min2": 0,
+			"max2": 8,
+			"level2": 0,
 		},
 		{
-			"key": "Sniper Shuriken",
+			"key": "Precision",
+			"value": null,
+			"step": 1,
+			"base": 3,
+			"min": 0,
+			"max": 5,
+			"level": 0,
+		},
+		{
+			"key": "Collateral Impact",
 		},
 	],
 	"poison": [
@@ -751,7 +810,13 @@ var defaultskills = {
 			"level": 0,
 		},
 		{
-			"key": "Poison Decay",
+			"key": "Power",
+			"value": null,
+			"step": 0.20,
+			"base": 1,
+			"min": 0,
+			"max": 5,
+			"level": 0,
 		},
 		{
 			"key": "Enrage",
@@ -763,7 +828,13 @@ var defaultskills = {
 			"level": 0,
 		},
 		{
-			"key": "Poison Spread",
+			"key": "Poison Potency",
+			"value": null,
+			"step": 20,
+			"base": 0,
+			"min": 0,
+			"max": 8,
+			"level": 0,
 		},
 	],
 	"demo": [
@@ -852,13 +923,28 @@ var defaultskills = {
 			"level": 0,
 		},
 		{
-			"key": "More Cash",
+			"key": "Cash Generation",
 		},
 		{
-			"key": "Buried Treasure",
+			"key": "Golden Ticket",
 		},
 		{
-			"key": "More Buried Treasure",
+			"key": "Millionaire's Club",
+			"value": null,
+			"step": 0.1,
+			"base": 0.1,
+			"min": 0,
+			"max": 5,
+			"level": 0,
+			"value2": null,
+			"step2": 1,
+			"base2": 0,
+			"min2": 0,
+			"max2": 50,
+			"level2": 0,
+		},
+		{
+			"key": "Billionaire's Club",
 		},
 	],
 	"pierce": [
@@ -875,13 +961,22 @@ var defaultskills = {
 			"key": "Detonate Bomb Squad",
 		},
 		{
+			"key": "Speed",
+			"value": null,
+			"step": 0.05,
+			"base": 1.05,
+			"min": 0,
+			"max": 8,
+			"level": 0,
+		},
+		{
 			"key": "Big Ball",
 		},
 		{
 			"key": "Persistent Big Ball",
 		},
 		{
-			"key": "Big Faster",
+			"key": "Faster Big Ball",
 		},
 	],
 	"sword": [
@@ -1075,6 +1170,7 @@ var defaultpowermap = [
 ]
 
 var defaultsettings = {
+	"version": "v2.6.0",
 	"prestige": defaultprestige,
 	"cards": defaultcards,
 	"perks": defaultperks,
@@ -2421,11 +2517,24 @@ function UpgradeSettingScripts(settings, storekey) {
 		settings.powermap = defaultpowermap;
 	}
 	
-	// // v2.1.72 Badges Power Card
+	// v2.1.72 Badges Power Card
 	if (!settings.cards.some(e => e.key == "Badges Power")) {
 		var badgesPowercard = defaultcards.find(e => e.key == "Badges Power");
 		settings.cards.push(badgesPowercard);
 	}
+
+	// v2.1.92 Skills tree rework
+	if (!settings.cards.some(e => e.key == "Critical Chance")) {
+		settings.version = "v2.6.0";
+		var critCard = defaultcards.find(e => e.key == "Critical Chance");
+		settings.cards.splice(9, 0, critCard);
+		settings.skills.sniper = defaultskills.sniper;
+		settings.skills.poison = defaultskills.poison;
+		settings.skills.cash = defaultskills.cash;
+		settings.skills.pierce = defaultskills.pierce;
+	}
+
+	// next update can just compare version, and make sure to set next version so all updates go in sequence
 
 	StoreItem(storekey, settings);
 }

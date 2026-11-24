@@ -44,6 +44,19 @@ function GetKeyValue(data, key, def) {
 	return entry.value;
 }
 
+function GetKeyValue2(data, key, def) {
+	var entry = data.find(d => d.key.localeCompare(key, undefined, { sensitivity: 'accent' }) === 0);
+	if (entry === undefined) {
+		return def;
+	}
+	
+	if (entry.value2 === null) {
+		return def;
+	}
+	
+	return entry.value2;
+}
+
 function GetKeyValueIfActive(data, key, def) {
 	var entry = data.find(d => d.key.localeCompare(key, undefined, { sensitivity: 'accent' }) === 0);
 	if (entry === undefined) {
@@ -498,9 +511,12 @@ function CalculatePower(row) {
 		* GetKeyActive(settings.boosts, 'Power Hungry', 3, 1)
 		* ((speedLevel > 40) ? 5 : 1)
 		* ((speedLevel > 80) ? 5 : 1)
-		* (1 + (GetKeyValue(settings.badges, row.type, 0) * (GetObjKeyValueIfActive(settings.cards, 'Badges Power', 'card', 'value1', 20)) / 100))
+		* (1 + (GetKeyValue(settings.badges, row.type, 0) * (GetObjKeyValueIfActive(settings.cards, 'Badges Power', 'card', 'value1', 20) / 100)))
+		* (1 + (GetKeyValue2(settings.skills[row.type], 'Calibration', 0) * (GetKeyValue(settings.skills[row.type], 'Calibration', 0) / 100)))
+		* ((row.type === "cash") ? 1 : (1 + (GetKeyValue2(settings.skills.cash, 'Millionaire\'s Club', 0) * (GetKeyValue(settings.skills.cash, 'Millionaire\'s Club', 0) / 100))))
 		* GetKeyValue(settings.skills[row.type], 'Damage', 1)
-		* GetKeyValue(settings.skills[row.type], 'Power', 1) // cash
+		* GetKeyValue(settings.skills[row.type], 'Power', 1) // cash & poison
+		* (1 + (GetKeyValue(settings.skills[row.type], 'Poison Potency', 0) / 100))
 		* ((row.friend) ? GetKeyValue(settings.skills.basic, 'Friend Bonus', 1) : 1)
 		* ((row.enrage) ? GetKeyValue(settings.skills[row.type], 'Enrage Fight', 1) : 1)
 		* ((row.enrage) ? Math.pow(GetKeyValue(settings.skills[row.type], 'Cumulative Strength', 1), 3) : 1))
@@ -708,7 +724,7 @@ function CalculateRowDamage(row, rowindex) {
 	if (row === undefined || data === undefined || data[1].type === null || row.type == null || row.type.localeCompare('poison', undefined) === 0) {
 		return null;
 	}
-	
+
 	var damage = CalculateDamage(data[1].type);
 	return damage;
 }
@@ -725,9 +741,16 @@ function CalculateDamage(balltype) {
 	if (ballpower == null) {
 		return null;
 	}
-	
-	return ballpower
-		* poisonpower
+		
+	var criticalChance = GetObjKeyValueIfActive(settings.cards, 'Critical Chance', 'card', 'value1', 0)
+		+ GetKeyValue(settings.skills[data[1].type], 'Critical Chance', 0);
+	var criticalDamage = GetObjKeyValueIfActive(settings.cards, 'Critical Chance', 'mastery', 'value', 50)
+		+ GetKeyValue(settings.skills[data[1].type], 'Critical Damage', 0);
+	var critMult = 1 + (criticalChance / 100) * (criticalDamage / 100);
+
+	return ballpower 
+		* poisonpower 
+		* critMult
 		* GetObjKeyValueIfActive(settings.cards, 'Catalyst', 'card', 'value1', 1)
 		* GetObjKeyValueIfActive(settings.cards, 'Catalyst', 'mastery', 'value', 1)
 		* GetObjKeyValueIfActive(settings.cards, 'Noxious Fumes', 'mastery', 'value', 1);

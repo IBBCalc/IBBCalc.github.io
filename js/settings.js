@@ -48,6 +48,27 @@ function UpdateData(data, objkey, e) {
 	}
 }
 
+function UpdateAmount(data, objkey, e) {
+	var r = e.currentTarget._DT_CellIndex.row;
+	var c = e.currentTarget._DT_CellIndex.column;
+	if (data[r] !== undefined) {
+		if (data[r].level2 !== undefined) {
+			data[r].level2 = e.target.value === '' ? null : e.target.value;
+			data[r].value2 = e.target.value === '' || e.target.value === '0' ? null : data[r].base2 + (data[r].level2 * data[r].step2);
+			RefreshValueCell(e);
+		}
+		else if (objkey !== undefined) {
+			data[r][objkey].level2 = e.target.value === '' ? null : e.target.value;
+			RefreshCustomCells(e, [2, 3, 5]);
+		}
+		else {
+			data[r].value2 = e.target.value === '' ? null : e.target.value;
+		}
+		console.log('Row changed: ', data[r])
+		StoreItem('settings', settings);
+	}
+}
+
 function UpdateActive(data, e) {
 	var r = e.currentTarget._DT_CellIndex.row;
 	if (data[r] !== undefined) {
@@ -92,6 +113,17 @@ function CreatedValueTemplate(data, objkey) {
 	}
 }
 
+function CreatedAmountTemplate(data, objkey) {
+	return function(cell) {
+		cell.addEventListener('change', function(e) {
+			UpdateAmount(data, objkey, e);
+			UpdateFooter();
+			RefreshDataCells();
+			RefreshHits();
+		});
+	}
+}
+
 function CreatedActiveTemplate(data) {
 	return function(cell) {
 		cell.addEventListener('change', function(e) {
@@ -119,6 +151,29 @@ function ColumnLevelTemplate(data, title, width, forceMax, forceStep, forceMin) 
 
 			if ( type === 'display' ) {
 				return '<input type="number" step="' + step + '" min="' + min + '" max="' + max + '" value="' + data + '">';
+			}					
+			return data;
+		},  
+	};
+}
+
+function ColumnAmountTemplate(data, title, width, forceMax, forceStep, forceMin) {
+	return { 
+		data: data, 
+		title: title, 
+		width: width, 
+		defaultContent: '',
+		render: function ( data, type, row ) { 
+			if (data === undefined) {
+				return '';
+			}
+
+			var max2 = forceMax ? forceMax : row.max2 ? row.max2 : null;
+			var step2 = forceStep ? forceStep : row.step2 ? row.step2 : 1;
+			var min2 = forceMin ? forceMin : row.min2 ? row.min2 : 0;
+
+			if ( type === 'display' ) {
+				return '<input type="number" step="' + step2 + '" min="' + min2 + '" max="' + max2 + '" value="' + data + '">';
 			}					
 			return data;
 		},  
@@ -161,8 +216,13 @@ function ColumnDataTemplate(data, title, width, format) {
 				}
 				
 				if (format) {
-					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Archer Sniper' || row.key === 'Fly Children!' || row.key === 'Floor is Lava' || row.key === 'Badges Power') {
+					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Critical Chance' || row.key === 'Critical Damage' || row.key === 'Calibration' || row.key === 'Poison Potency' || row.key === 'Fly Children!' || row.key === 'Floor is Lava' || row.key === 'Badges Power') {
 						return data + '%';
+					}
+
+					if (row.key === 'Millionaire\'s Club') {
+						// protect against floating point issues
+						return data.toFixed(1) + '%';
 					}
 
 					return FormatNumber(data);					
@@ -190,8 +250,13 @@ function ColumnObjectDataTemplate(data, title, width, objkey, format) {
 				}
 				
 				if (format) {
-					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Archer Sniper' || row.key === 'Fly Children!' || row.key === 'Floor is Lava' || row.key === 'Badges Power') {
+					if (row.key.includes(' Cost') || (row.key === 'Splash Damage' && data > 10) || row.key === 'Critical Chance' || row.key === 'Critical Damage' || row.key === 'Calibration' || row.key === 'Poison Potency' || row.key === 'Fly Children!' || row.key === 'Floor is Lava' || row.key === 'Badges Power') {
 						return data + '%';
+					}
+
+					if (row.key === 'Millionaire\'s Club') {
+						// protect against floating point issues
+						return data.toFixed(1) + '%';
 					}
 
 					return FormatNumber(data);					
@@ -384,11 +449,15 @@ function BuildSettingsTableWithErrorLog() {
 		columnDefs: [{ 
 			targets: 1,
 			createdCell: CreatedValueTemplate(settings.skills.sniper)
+		},{ 
+			targets: 3,
+			createdCell: CreatedAmountTemplate(settings.skills.sniper)
 		}],
 		columns: [
 			{ data: 'key', title: "Sniper Skill Tree", width: '200px' },
 			ColumnLevelTemplate('level', 'Level', '50px', undefined, 1, 0),
 			ColumnDataTemplate('value', "Value", '50px', true),
+			ColumnAmountTemplate('level2', 'Amount', '50px', undefined, 1, 0),
 		],
 	});
 
@@ -468,11 +537,15 @@ function BuildSettingsTableWithErrorLog() {
 		columnDefs: [{ 
 			targets: 1,
 			createdCell: CreatedValueTemplate(settings.skills.cash)
+		},{ 
+			targets: 3,
+			createdCell: CreatedAmountTemplate(settings.skills.cash)
 		}],
 		columns: [
 			{ data: 'key', title: "Cash Skill Tree", width: '200px' },
 			ColumnLevelTemplate('level', 'Level', '50px', undefined, 1, 0),
 			ColumnDataTemplate('value', "Value", '50px', true),
+			ColumnAmountTemplate('level2', 'Amount', '50px', undefined, 1, 0),
 		],
 	});
 
