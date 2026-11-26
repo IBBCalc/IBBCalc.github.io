@@ -516,6 +516,7 @@ function CalculatePower(row) {
 		* ((row.type === "cash") ? 1 : (1 + (GetKeyValue2(settings.skills.cash, 'Millionaire\'s Club', 0) * (GetKeyValue(settings.skills.cash, 'Millionaire\'s Club', 0) / 100))))
 		* GetKeyValue(settings.skills[row.type], 'Damage', 1)
 		* GetKeyValue(settings.skills[row.type], 'Power', 1) // cash & poison
+		* GetKeyValue(settings.skills.basic, 'All Power', 1) // basic
 		* (1 + (GetKeyValue(settings.skills[row.type], 'Poison Potency', 0) / 100))
 		* ((row.friend) ? GetKeyValue(settings.skills.basic, 'Friend Bonus', 1) : 1)
 		* ((row.enrage) ? GetKeyValue(settings.skills[row.type], 'Enrage Fight', 1) : 1)
@@ -632,7 +633,7 @@ function CalculateHitsHexShield(row, rowindex) {
 function CalculateEffectModifier(balltype) {
 	switch (balltype) {
 		case 'basic':
-			return GetKeyActive(settings.skills.basic, 'Splash Size', 0.4, 0)
+			return GetKeyValue(settings.skills.basic, 'Splash Damage', 0)
 				* (1 + GetObjKeyValueIfActive(settings.cards, 'Splash Damage', 'card', 'value1', 0) / 100)
 				* GetObjKeyValueIfActive(settings.cards, 'Splash Damage', 'mastery', 'value', 1)
 				* GetObjKeyValueIfActive(settings.cards, 'Splash Radius', 'card', 'value1', 1)
@@ -673,7 +674,7 @@ function CalculateHitsGreenEffect(row, rowindex) {
 		return null;
 	}
 	
-	var damage = CalculateDamage(data[1].type);
+	var damage = CalculateDamage();
 	var effectmod = CalculateEffectModifier(data[1].type);
 	return CalculateLastBrickLevel(damage * row.hits * effectmod)
 }
@@ -683,7 +684,7 @@ function CalculateHitsBlueEffect(row, rowindex) {
 		return null;
 	}
 	
-	var damage = CalculateDamage(data[1].type);
+	var damage = CalculateDamage();
 	var effectmod = CalculateEffectModifier(data[1].type);
 	return CalculateLastBrickLevel(damage * row.hits / 2 * effectmod)
 }
@@ -693,7 +694,7 @@ function CalculateHitsHexEffect(row, rowindex) {
 		return null;
 	}
 	
-	var damage = CalculateDamage(data[1].type);
+	var damage = CalculateDamage();
 	var effectmod = CalculateEffectModifier(data[1].type);
 	return CalculateLastBrickLevel(damage * row.hits / 25 * effectmod)
 }
@@ -703,7 +704,7 @@ function CalculateHitsBlueShieldEffect(row, rowindex) {
 		return null;
 	}
 	
-	var damage = CalculateDamage(data[1].type);
+	var damage = CalculateDamage();
 	var effectmod = CalculateEffectModifier(data[1].type);
 	var shieldmod = CalculateShieldModifier(data[1].type);
 	return CalculateLastBrickLevel(damage * row.hits / 2 / shieldmod * effectmod)
@@ -714,7 +715,7 @@ function CalculateHitsHexShieldEffect(row, rowindex) {
 		return null;
 	}
 	
-	var damage = CalculateDamage(data[1].type);
+	var damage = CalculateDamage();
 	var effectmod = CalculateEffectModifier(data[1].type);
 	var shieldmod = CalculateShieldModifier(data[1].type);
 	return CalculateLastBrickLevel(damage * row.hits / 25 / shieldmod * effectmod)
@@ -725,22 +726,22 @@ function CalculateRowDamage(row, rowindex) {
 		return null;
 	}
 
-	var damage = CalculateDamage(data[1].type);
+	var damage = CalculateDamage();
 	return damage;
 }
 
-function CalculateDamage(balltype) {
+function CalculateDamage() {
 	var poisonpower = $(tablename).DataTable().cell(0, 10).render('a');
 	if (poisonpower == null || poisonpower === '') {
 		poisonpower = 1;
 	}
 	
-	var ballpower = $(tablename).DataTable().cell(1, 10).render('a')
-		* ((balltype === 'basic') ? GetKeyActive(settings.skills.basic, 'Splash Size', 1.4, 1) : 1)
-		* ((balltype === 'splash') ? 1.4 : 1);
+	var ballpower = $(tablename).DataTable().cell(1, 10).render('a');
 	if (ballpower == null) {
 		return null;
 	}
+
+	var effectpower = CalculateEffectModifier(data[1].type);
 		
 	var criticalChance = GetObjKeyValueIfActive(settings.cards, 'Critical Chance', 'card', 'value1', 0)
 		+ GetKeyValue(settings.skills[data[1].type], 'Critical Chance', 0);
@@ -751,6 +752,7 @@ function CalculateDamage(balltype) {
 	return ballpower 
 		* poisonpower 
 		* critMult
+		* ((effectpower > 0) ? ((data[1].type === 'basic') || (data[1].type === 'splash') ? effectpower : 1) : 1) // include splash effects in single target damage
 		* GetObjKeyValueIfActive(settings.cards, 'Catalyst', 'card', 'value1', 1)
 		* GetObjKeyValueIfActive(settings.cards, 'Catalyst', 'mastery', 'value', 1)
 		* GetObjKeyValueIfActive(settings.cards, 'Noxious Fumes', 'mastery', 'value', 1);

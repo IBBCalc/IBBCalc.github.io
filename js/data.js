@@ -686,7 +686,7 @@ var defaultskills = {
 			"level": 0,
 		},
 		{
-			"key": "Power",
+			"key": "All Power",
 			"value": null,
 			"step": 0.1,
 			"base": 1,
@@ -695,8 +695,13 @@ var defaultskills = {
 			"level": 0,
 		},
 		{
-			"key": "Splash Size",
-			"active": false,
+			"key": "Splash Damage",
+			"value": null,
+			"step": 0.2,
+			"base": 1.0,
+			"min": 0,
+			"max": 5,
+			"level": 0,
 		},
 		{
 			"key": "Friend Bonus",
@@ -2532,6 +2537,12 @@ function UpgradeSettingScripts(settings, storekey) {
 		settings.skills.poison = defaultskills.poison;
 		settings.skills.cash = defaultskills.cash;
 		settings.skills.pierce = defaultskills.pierce;
+	}
+
+	// v2.1.93 Basic Ball damage rework
+	if (settings.version <= "v2.6.0") {
+		settings.version = "v2.6.1";
+		settings.skills.basic = defaultskills.basic;
 	}
 
 	// next update can just compare version, and make sure to set next version so all updates go in sequence

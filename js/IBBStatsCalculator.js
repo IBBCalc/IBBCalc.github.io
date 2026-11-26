@@ -570,6 +570,7 @@ function CalculatePower(row) {
 		* ((row.type === "cash") ? 1 : (1 + (GetKeyValue2(settings.skills.cash, 'Millionaire\'s Club', 0) * (GetKeyValue(settings.skills.cash, 'Millionaire\'s Club', 0) / 100))))
 		* GetKeyValue(settings.skills[row.type], 'Damage', 1)
 		* GetKeyValue(settings.skills[row.type], 'Power', 1) // cash & poison
+		* GetKeyValue(settings.skills.basic, 'All Power', 1) // basic
 		* (1 + (GetKeyValue(settings.skills[row.type], 'Poison Potency', 0) / 100))
 		* ((row.friend) ? GetKeyValue(settings.skills.basic, 'Friend Bonus', 1) : 1)
 		* ((row.enrage) ? GetKeyValue(settings.skills[row.type], 'Enrage Fight', 1) : 1)
@@ -636,6 +637,45 @@ function CalculateWindfallCost(row, rowindex) {
 	return Math.ceil(wf) * 25;
 }
 
+function CalculateEffectModifier(balltype) {
+	switch (balltype) {
+		case 'basic':
+			return GetKeyValue(settings.skills.basic, 'Splash Damage', 0)
+				* (1 + GetObjKeyValueIfActive(settings.cards, 'Splash Damage', 'card', 'value1', 0) / 100)
+				* GetObjKeyValueIfActive(settings.cards, 'Splash Damage', 'mastery', 'value', 1)
+				* GetObjKeyValueIfActive(settings.cards, 'Splash Radius', 'card', 'value1', 1)
+				* GetObjKeyValueIfActive(settings.cards, 'Splash Radius', 'mastery', 'value', 1);
+		case 'splash':
+			return 0.4 
+				* (1 + GetObjKeyValueIfActive(settings.cards, 'Splash Damage', 'card', 'value1', 0) / 100)
+				* GetObjKeyValueIfActive(settings.cards, 'Splash Damage', 'mastery', 'value', 1)
+				* GetObjKeyValueIfActive(settings.cards, 'Splash Radius', 'card', 'value1', 1)
+				* GetObjKeyValueIfActive(settings.cards, 'Splash Radius', 'mastery', 'value', 1);
+		case 'sniper':
+			return GetKeyValue(settings.skills.sniper, 'Archer Sniper', null)
+		case 'poison':
+		case 'demo':
+		case 'cash':
+		case 'pierce':
+		case 'sword':
+			return null;
+		case 'scatter':
+			var split = GetKeyValue(settings.skills.scatter, 'Split', 2);
+			var fly = GetKeyValue(settings.skills.scatter, 'Fly Children!', 0.4);
+			var merge = GetKeyActive(settings.skills.scatter, 'Scatter Merge', true, false);
+			if (merge) {
+				return fly * split;
+			}
+			return fly;
+		case 'fire':
+			return null;
+		case 'lightning':
+			return 0.3;
+		case 'proportional':
+			return null;
+	}
+}
+
 function CalculateDamageWithPoison(row, rowindex) {
 	if (row === undefined || row.slot === undefined || row.type === null) {
 		return null;
@@ -645,13 +685,13 @@ function CalculateDamageWithPoison(row, rowindex) {
 		return null;
 	}
 	
-	var ballpower = $('#table_calculator').DataTable().cell(rowindex, 9).render('a')
-		* ((row.type === 'basic') ? GetKeyActive(settings.skills.basic, 'Splash Size', 1.4, 1) : 1)
-		* ((row.type === 'splash') ? 1.4 : 1);
+	var ballpower = $('#table_calculator').DataTable().cell(rowindex, 9).render('a');
 	var poisonpower = GetFirstPoisonPower();
 	if (poisonpower === null) {
 		return ballpower;
 	}
+
+	var effectpower = CalculateEffectModifier(row.type);
 
 	var criticalChance = GetObjKeyValueIfActive(settings.cards, 'Critical Chance', 'card', 'value1', 0)
 		+ GetKeyValue(settings.skills[row.type], 'Critical Chance', 0);
@@ -661,6 +701,7 @@ function CalculateDamageWithPoison(row, rowindex) {
 	return ballpower 
 		* poisonpower 
 		* critMult
+		* ((effectpower > 0) ? ((row.type === 'basic') || (row.type === 'splash') ? effectpower : 1) : 1) // include splash effects in single target damage
 		* GetObjKeyValueIfActive(settings.cards, 'Catalyst', 'card', 'value1', 1)
 		* GetObjKeyValueIfActive(settings.cards, 'Catalyst', 'mastery', 'value', 1)
 		* GetObjKeyValueIfActive(settings.cards, 'Noxious Fumes', 'mastery', 'value', 1);

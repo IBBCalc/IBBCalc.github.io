@@ -407,15 +407,11 @@ function BuildSettingsTableWithErrorLog() {
 		columnDefs: [{ 
 			targets: 1,
 			createdCell: CreatedValueTemplate(settings.skills.basic)
-		},{ 
-			targets: 3,
-			createdCell: CreatedActiveTemplate(settings.skills.basic)
 		}],
 		columns: [
 			{ data: 'key', title: "Basic Skill Tree", width: '200px' },
 			ColumnLevelTemplate('level', 'Level', '50px', undefined, 1, 0),
 			ColumnDataTemplate('value', "Value", '50px', true),
-			ColumnCheckboxTemplate('active', 'Unlocked?', '50px'),
 		],
 	});
 
